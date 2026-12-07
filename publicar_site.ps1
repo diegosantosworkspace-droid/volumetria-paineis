@@ -48,7 +48,7 @@ function Log([string]$m) {
 
 # RDC -> pasta origem (dashboard + json). Só publica RDC que tem dados.
 $rdcs = @(
-    @{cod='sp1'; dir=Join-Path $desk 'VOLUMETRIA';     cidade='Guarulhos'},
+    @{cod='sp1'; dir=Join-Path $desk 'VOLUMETRIA_SP1'; cidade='Guarulhos'},
     @{cod='sp2'; dir=Join-Path $desk 'VOLUMETRIA_SP2'; cidade='Barueri'},
     @{cod='sp4'; dir=Join-Path $desk 'VOLUMETRIA_SP4'; cidade='Bauru'},
     @{cod='sp5'; dir=Join-Path $desk 'VOLUMETRIA_SP5'; cidade='Ribeirao Preto'},
@@ -65,6 +65,12 @@ if ($ApenasSeMudou) {
         if (Test-Path $json) {
             if (-not (Test-Path $destJson)) { $mudou = $true; break }
             if ((Get-Item $json).LastWriteTime -gt (Get-Item $destJson).LastWriteTime) { $mudou = $true; break }
+        }
+        $prog     = Join-Path $r.dir 'programacao.json'
+        $destProg = Join-Path $site ($r.cod + '\programacao.json')
+        if (Test-Path $prog) {
+            if (-not (Test-Path $destProg)) { $mudou = $true; break }
+            if ((Get-Item $prog).LastWriteTime -gt (Get-Item $destProg).LastWriteTime) { $mudou = $true; break }
         }
         $dash     = Join-Path $r.dir 'volumetria_dashboard.html'
         $destDash = Join-Path $site ($r.cod + '\index.html')
