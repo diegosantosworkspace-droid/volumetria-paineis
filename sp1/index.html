@@ -5270,7 +5270,7 @@
                 if (btn) btn.style.display = 'none';
                 listEl.innerHTML =
                     '<div class="prog-note">Veículos vindos do APOIO (Excel). Para alterar, edite a aba APOIO do ' +
-                    'VOLUME_GU_limpo.xlsx e salve — o painel atualiza sozinho.</div>' +
+                    'VOLUME_SP1_limpo.xlsx e salve — o painel atualiza sozinho.</div>' +
                     '<div class="veic-read">' + api.map(v =>
                         '<span class="dest-chip"><b>' + esc(v.tipo) + '</b>' + fmt(v.capacidade) + '</span>').join('') +
                     '</div>';
@@ -5988,7 +5988,7 @@
         loadJsonDados();
 
         // ===== ATUALIZAR MANUAL (botão) =====
-        // Relê o JSON e, se houver VOLUME_GU_limpo.xlsx mais novo que o JSON,
+        // Relê o JSON e, se houver VOLUME_SP1_limpo.xlsx mais novo que o JSON,
         // aciona o reprocessamento no servidor e acompanha até concluir.
         document.getElementById('btnAtualizar').addEventListener('click', async () => {
             const btn = document.getElementById('btnAtualizar');
@@ -6007,7 +6007,7 @@
                     setStatus('⏳ Reprocessamento em andamento no servidor... aguardando.', 'loading');
                     precisouReprocessar = true;
                 } else if (st.limpoNovo) {
-                    setStatus('Novo VOLUME_GU_limpo.xlsx detectado. Atualizando dados...', 'loading');
+                    setStatus('Novo VOLUME_SP1_limpo.xlsx detectado. Atualizando dados...', 'loading');
                     precisouReprocessar = true;
                     fetch('/api/reprocessar', { headers: tokenHeaders(), cache: 'no-store' }).catch(() => {});
                 }
@@ -6080,7 +6080,7 @@
         async function dispararReprocessamento() {
             const btn = document.getElementById('btnReprocessar');
             if (!btn) return;
-            if (!confirm('Regenerar o arquivo limpo a partir da fonte (VOLUME GU.xlsx)?\n\n'
+            if (!confirm('Regenerar o arquivo limpo a partir da fonte (VOLUME SP1.xlsx)?\n\n'
                         + 'O limpo atual será copiado para a pasta backups/ antes.\n'
                         + 'Se a fonte estiver mais velha que o limpo atual, nada será '
                         + 'alterado e a operação será cancelada.')) return;
