@@ -4203,7 +4203,8 @@
         const filterHint = document.getElementById('filterHint');
 
         // Estado com os dados carregados do último Excel (null até o primeiro arquivo ser lido)
-        let loadedData = null; // { records, activeStations }
+        let loadedData = null;
+        let datasDisponiveis = []; // { records, activeStations }
         let lastGeradoEm = ''; // timestamp geradoEm do último JSON carregado
         let ultimoGeradoJson = '';
         let currentPeriod = 'dia';
@@ -4339,6 +4340,10 @@
             filterBtns.forEach(btn => btn.disabled = false);
             dateFilter.disabled = false;
             if (periodoMesSel) periodoMesSel.disabled = false;
+            if (Array.isArray(datasDisponiveis) && datasDisponiveis.length) {
+                dateFilter.min = datasDisponiveis[0];
+                dateFilter.max = datasDisponiveis[datasDisponiveis.length - 1];
+            }
             if (defaultDateStr && !dateFilter.value) dateFilter.value = defaultDateStr;
             filterHint.style.display = 'none';
             popularPeriodoMes(defaultDateStr ? defaultDateStr.slice(0, 7) : (evolucaoMes || new Date().toISOString().slice(0, 7)));
@@ -4350,8 +4355,9 @@
                 filterBtns.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 currentPeriod = p;
-                if (p === 'mes' && periodoMesSel && periodoMesSel.value) {
-                    dateFilter.value = periodoMesSel.value + '-01';
+                if (p === 'mes' && periodoMesSel) {
+                    if (!periodoMesSel.value && periodoMesSel.options.length) periodoMesSel.value = periodoMesSel.options[periodoMesSel.options.length-1].value;
+                    if (periodoMesSel.value) dateFilter.value = periodoMesSel.value + '-01';
                 }
                 applyFilterAndRender();
             });
@@ -4388,18 +4394,30 @@
             return MES_SEL[d.getMonth() + 1] || m;
         }
 
-        // Do mês vigente até Dezembro (mesmo ano), rótulos sem o ano
+        // Meses disponiveis nos dados (ordem cronologica). Permite selecionar qualquer mes com volume.
         function popularPeriodoMes(desde) {
-            if (!periodoMesSel || !desde) return;
-            const gp = desde.split('-').map(Number);
-            if (!gp[0] || !gp[1]) return;
-            const ops = [];
-            for (let mi = gp[1]; mi <= 12; mi++) {
-                const v = gp[0] + '-' + String(mi).padStart(2, '0');
-                ops.push('<option value="' + v + '">' + labelMesSemAno(v) + '</option>');
+            if (!periodoMesSel) return;
+            let meses = [];
+            if (Array.isArray(datasDisponiveis) && datasDisponiveis.length) {
+                const seen = new Set();
+                datasDisponiveis.forEach(d => {
+                    if (!d || d.length < 7) return;
+                    const m = d.slice(0,7);
+                    if (!seen.has(m)) { seen.add(m); meses.push(m); }
+                });
+                meses.sort();
+            } else if (desde) {
+                // fallback: do mes informado ate dezembro
+                const gp = desde.split('-').map(Number);
+                if (gp[0] && gp[1]) {
+                    for (let mi = gp[1]; mi <= 12; mi++) meses.push(gp[0] + '-' + String(mi).padStart(2, '0'));
+                }
             }
+            if (!meses.length) return;
+            const ops = meses.map(v => '<option value="' + v + '">' + labelMesSemAno(v) + '</option>');
             periodoMesSel.innerHTML = ops.join('');
-            if (!periodoMesSel.value || ops.length) periodoMesSel.value = desde;
+            const alvo = (desde && meses.includes(desde)) ? desde : meses[meses.length - 1];
+            periodoMesSel.value = alvo;
         }
 
         function setPeriodo(p) {
@@ -4603,6 +4621,7 @@
                 buildDsSelector();
 
                 const datasEncontradas = datas.filter(d => dados.porData[d]);
+                datasDisponiveis = datasEncontradas.slice();
                 const dataMaisRecente = datasEncontradas.length ? datasEncontradas[datasEncontradas.length - 1] : '';
 
                 if (!silencioso) {
